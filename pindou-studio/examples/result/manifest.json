@@ -1,0 +1,11 @@
+{
+  "schema": "pindou-studio-manifest/v1",
+  "input_sha256": "7aa01adccbdb992e51d9beb382c6f6f1378d3b2d557f3bae38de954b83383950",
+  "sha256": {
+    "pattern.png": "6a16dd6667ab5effffc5dbfb872c53aa06a2fd412d67bef60ddbf9b37287e872",
+    "pattern.svg": "8183abe99cea858992221da477568a08a66805228e59c9ed2134faf48b1cb834",
+    "preview.png": "8231318e835b7227f837c9b6ff7d1d523ffae4981c78abe43458e1828bb0ddad",
+    "materials.csv": "1f1526d07520e5c2d096aff2ffc074aa46d2b09326232e14646da28c989161a1",
+    "pattern.json": "7d1383c7d87b821e1b9e007109790a23bafdb1513f8e17cce9764e8ced062273"
+  }
+}
