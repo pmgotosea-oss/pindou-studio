@@ -1,4 +1,4 @@
 interface:
   display_name: "拼豆图纸工作台"
-  short_description: "照片转拼豆图纸，导出品牌色号、成品预览与用量清单，并核对逐格数据"
-  default_prompt: "使用 $pindou-studio，把这张图片转成拼豆图纸，输出成品预览和用量表。"
+  short_description: "自动判断尺寸与用色，比较主体细节，导出品牌拼豆图纸、成品预览及用量表"
+  default_prompt: "使用 $pindou-studio，把这张图片转成拼豆图纸；未指定尺寸和色数时自动选参、比较候选并检查主体细节，输出图纸、成品预览和用量表。"

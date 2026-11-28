@@ -6,6 +6,7 @@ import math
 import numpy as np
 from PIL import Image, ImageOps
 from colors import map_colors, rgb_to_lab, delta_e
+from planning import plan_pattern
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -121,18 +122,21 @@ def load_grid(source):
     return rgb.reshape(height, width, 3), occupied.reshape(height, width), 'json'
 
 
-def generate(source, palette, *, size=48, width=None, height=None, fit='contain', sampling='auto',
-             background='keep', threshold=240, alpha_threshold=128, max_colors=16, mirror=False):
+def generate(source, palette, *, size=None, width=None, height=None, fit='contain', sampling='auto',
+             background='keep', threshold=240, alpha_threshold=128, max_colors=None, mirror=False):
     if Path(source).suffix.lower() == '.json':
         rgb, occupied, method = load_grid(source)
     else:
+        if size is None and width is None:
+            size = plan_pattern(source)['recommended_size']
         rgb, occupied, method = sample_image(source, size, width, height, fit, sampling, alpha_threshold)
     if background == 'white-edge':
         occupied = white_edge_mask(rgb, occupied, threshold)
     h, w = occupied.shape
     indices = np.full((h, w), -1, dtype=int)
     if np.any(occupied):
-        indices[occupied] = map_colors(rgb[occupied], np.array([c['rgb'] for c in palette]), max_colors)
+        budget = len(palette) if max_colors is None else min(max_colors, len(palette))
+        indices[occupied] = map_colors(rgb[occupied], np.array([c['rgb'] for c in palette]), budget)
     if mirror:
         indices, rgb, occupied = indices[:, ::-1].copy(), rgb[:, ::-1].copy(), occupied[:, ::-1].copy()
     tally = Counter(indices[indices >= 0].tolist())

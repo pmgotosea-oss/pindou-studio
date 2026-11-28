@@ -7,6 +7,7 @@
 ## 功能
 
 - 五品牌色卡：MARD、COCO、漫漫、盼盼、咪小窝；支持自定义色卡。
+- 未指定尺寸时按图像复杂度给出候选；未指定色数时使用完整品牌色卡。Skill 结合原图比较候选并检查主体细节，只有用户指定的尺寸和色数是硬约束。
 - CIEDE2000 感知色差匹配，按整张图的加权色差选择有限豆色。
 - 少色插画自动使用主色取样，照片使用平均取样，也可手动选择。
 - 保持比例、固定行列、透明补边、水平镜像；边缘连通的近白背景可留空。
@@ -23,19 +24,21 @@ python -m pip install -r requirements.txt
 
 作为 Skill 使用：将整个项目放到 `~/.codex/skills/pindou-studio/` 或 `~/.agents/skills/pindou-studio/`，新开会话后附上图片并输入：
 
-> 使用 $pindou-studio，把这张照片做成 MARD 拼豆图纸，长边 48 格、最多 16 色，输出图纸、成品预览和备料清单。
+> 使用 $pindou-studio，把这张照片转成拼豆，自动判断尺寸和用色，输出图纸、成品预览和备料清单。
 
 Windows 中如果 `python` 不可用，请替换为实际解释器路径。
 
 ```bash
+python scripts/make_pattern.py photo.jpg --plan-only
+python scripts/make_pattern.py photo.jpg --out-dir output/auto
 python scripts/make_pattern.py photo.jpg --out-dir output/photo --size 48 --max-colors 16
 python scripts/make_pattern.py sticker.png --out-dir output/sticker --width 40 --height 32 --background white-edge
 python scripts/make_pattern.py photo.jpg --out-dir output/mirror --size 64 --system COCO --mirror
 ```
 
-`--size` 指长边格数，另一边随比例变化；显式提供 `--width`、`--height` 时固定行列，默认等比缩放并补透明空格。`--fit cover` 会裁切。透明区域自动留空；默认白色区域会计入白豆。`--background white-edge` 仅移除与边缘或透明空格相连的近白区域，主体白色与背景相连时仍需人工检查。
+`--size` 指长边格数，另一边随比例变化；省略时脚本根据复杂度判断尺寸，省略 `--max-colors` 则不额外限制品牌色卡。`--plan-only` 只输出候选线索，不执行语义验收。作为 Skill 使用时，会查看原图、生成候选并比较五官和主体细节；单独运行一次命令行不会自动完成这些视觉判断。显式提供 `--width`、`--height` 时固定行列，不能与 `--size` 同时使用，默认等比缩放并补透明空格。`--fit cover` 会裁切。透明区域自动留空；默认白色区域会计入白豆。`--background white-edge` 仅移除与边缘或透明空格相连的近白区域，主体白色与背景相连时仍需人工检查。
 
-最多支持 200×200 格。复杂照片可能需要 64 格以上或先裁切主体。`--sampling dominant` 适合少色插画，`average` 适合照片，`pixel` 适合像素画；默认 `auto` 自动选择。`--cell-size` 可调整格子大小，`--font` 可指定中文字体。已有输出目录不会被覆盖。
+目前技术边界为每边最多 200 格，未指定参数不代表支持无限格数。复杂人物可能需要更大的尺寸与更多颜色，选择依据见 [自动选参与视觉验收](references/auto-selection.md)；未经用户允许不裁切主体。`--sampling dominant` 适合少色插画，`average` 适合照片，`pixel` 适合像素画；默认 `auto` 自动选择。`--cell-size` 可调整格子大小，`--font` 可指定中文字体。已有输出目录不会被覆盖。
 
 | 文件 | 用途 |
 | --- | --- |
